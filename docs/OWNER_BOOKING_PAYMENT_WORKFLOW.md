@@ -17,8 +17,8 @@ Status: implementation draft; not deployed to Supabase or Vercel.
 1. Customer submits an enquiry. It remains an enquiry/request; no payment is due.
 2. Owner reviews the request, confirms availability and prepares a quotation with itemised costs.
 3. Owner approves the quotation, sets a validity date and sends it to the customer.
-4. Customer retrieves bank instructions only after the backend verifies the booking reference, matching customer phone, approved and unexpired quotation, positive quote amount, and exact agreement between quotation and booking total/currency.
-5. Customer submits the transfer reference. The payment record remains `pending`.
+4. Customer retrieves bank instructions only after the backend verifies the booking reference, matching customer phone, owner-approved, sent and unexpired quotation, positive quote amount, and exact agreement between quotation and booking total/currency.
+5. Customer submits the transfer reference. The payment transaction remains `pending`; the booking payment status is not changed because its current allowed values do not include `pending`.
 6. Owner checks the bank statement and manually verifies the actual funds. A customer-submitted reference is never proof of payment.
 7. Only a verified successful payment may trigger the existing receipt and customer-card safeguards.
 8. Confirmed bookings can then generate staff job cards and operational assignments.
@@ -27,7 +27,7 @@ Status: implementation draft; not deployed to Supabase or Vercel.
 `supabase/functions/bank-transfer/index.ts` is a proposed replacement for the currently deployed function. It:
 - requires a matching booking reference and phone;
 - applies the existing rate-limit RPC;
-- requires an owner-approved, non-expired quotation;
+- requires an owner-sent or accepted, owner-approved and non-expired quotation;
 - requires a positive quotation amount;
 - requires quote amount and currency to match the booking amount and currency;
 - checks the quote's optional customer phone against the supplied phone;
@@ -41,7 +41,7 @@ The source intentionally does not expose the account holder name.
 `supabase/functions/bank-transfer/index_test.ts` contains initial guard contract tests. These are not a substitute for a deployed integration test.
 
 ## Release checks still required
-- Review the quotation status vocabulary and owner approval process against the current admin implementation.
+- Review the quotation status vocabulary and owner approval process against the live database constraints. The valid quotation statuses are `draft`, `sent`, `accepted`, `rejected`, `expired`; `approved` is not a valid status. Booking payment statuses are `unpaid`, `initiated`, `paid`, `failed`, `refunded`; `pending` is not valid there.
 - Confirm the business rule for whether the customer pays a deposit or the full amount. Current guard assumes the full approved quote total.
 - Confirm cancellation terms (15%) and the 72-hour confirmation target with the owner and ensure they are reflected in quote/terms documents.
 - Add owner-only quotation creation/edit/approve/send screens using authenticated server-side operations and app-metadata roles.
