@@ -46,3 +46,10 @@
 2. Enable leaked-password protection and review the RLS performance warnings in a separate tested migration.
 3. Run controlled end-to-end tests using clearly marked test records and sandbox payment credentials; never mark a payment paid manually without bank/provider verification.
 4. Keep production unchanged until the owner reviews and approves the complete tested release.
+
+## Source archive inventory checked
+- `Discover_Tours_Travel_Complete_Media_Pack.zip` contains the editable project history, pamphlet, flyers and video prompt; it does not contain the website application source.
+- `Discover_Tours_Travel_Supabase_Starter.zip` contains an initial database migration only. Its schema is an earlier starter design and must not be blindly applied to the existing live database.
+- `Discover_Tours_Travel_Trust_Preview_Connector (1).zip` contains a small Trust preview connector, not the travel website application.
+- `Discover_7_Power_Website_v1 (1).zip` is a separate corporate website source package, not the travel app source.
+- Therefore the complete original travel frontend/backend repository has not yet been recovered from the available Library archives. The active Supabase project and its deployed Edge Functions were inspected directly instead.
