@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Operations | Discover Tours &amp; Travel</title>
+<style>
+:root{--navy:#071b2c;--gold:#d6ad62;--paper:#f5f2e9;--ink:#182633;--muted:#687782;--line:#e4e0d7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:var(--navy);color:white;padding:24px max(5%,calc((100% - 1180px)/2));border-bottom:5px solid var(--gold)}
+header b{letter-spacing:1.5px}header small{display:block;color:#e7c979;letter-spacing:2px;margin-top:4px}
+main{max-width:1180px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px #132b3b0b}
+h1,h2,h3{color:var(--navy)}h1{margin:0 0 5px}h2{margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd3d8;border-radius:6px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:75px}button{border:0;border-radius:6px;padding:10px 14px;background:var(--navy);color:white;font-weight:700;cursor:pointer}
+button.gold{background:var(--gold);color:var(--navy)}button.soft{background:#e8edf0;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}
+.notice{padding:11px;background:#eef2f4;border-radius:7px;color:var(--muted);margin:12px 0}.notice.error{background:#fbe9e7;color:#942b22}.notice.good{background:#e7f5ec;color:#17643a}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tabs button.active{background:var(--gold);color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{padding:14px;background:#f5f7f8;border-radius:8px}.stat strong{display:block;font-size:24px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.item{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff}.item h3{margin:4px 0 8px;font-size:17px}.meta{font-size:13px;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#edf1f3;font-size:11px;font-weight:700}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.span2{grid-column:1/-1}.line{display:grid;grid-template-columns:2fr .7fr .9fr;gap:8px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:620px){.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.line{grid-template-columns:1fr 1fr}.line input:first-child{grid-column:1/-1}main{padding:0 12px}.panel{padding:15px}}
+</style></head><body>
+<header><b>DISCOVER TOURS &amp; TRAVEL</b><small>OWNER OPERATIONS CONSOLE · PRIVATE ACCESS</small></header>
+<main>
+<section id="login" class="panel"><h1>Owner sign in</h1><p class="muted">Use the authorised Discover owner account. Access is checked against Supabase app metadata and database row-level security.</p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn">Sign in securely</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
+<section id="app" class="hidden">
+<div class="panel"><div class="row"><div><h1>Operations overview</h1><p class="muted" id="who"></p></div><div style="text-align:right"><button id="refresh" class="soft">Refresh data</button> <button id="logout" class="soft">Sign out</button></div></div>
+<div class="stats"><div class="stat"><strong id="nEnquiries">—</strong><span class="muted">Enquiries</span></div><div class="stat"><strong id="nBookings">—</strong><span class="muted">Booking requests</span></div><div class="stat"><strong id="nQuotes">—</strong><span class="muted">Quotations</span></div><div class="stat"><strong id="nPending">—</strong><span class="muted">Pending payments</span></div></div>
+<div class="tabs" id="tabs"><button data-tab="enquiries" class="active">Enquiries</button><button data-tab="bookings">Bookings</button><button data-tab="quotes">Quotations</button><button data-tab="payments">Payments</button><button data-tab="jobs">Staff jobs</button></div><div id="appMsg" class="notice">Loading owner records…</div></div>
+<section id="enquiries" class="panel"><h2>Customer enquiries</h2><div id="enquiryList" class="grid"></div></section>
+<section id="bookings" class="panel hidden"><h2>Booking requests</h2><div id="bookingList" class="grid"></div></section>
+<section id="quotes" class="panel hidden"><h2>Quotations</h2><div class="item" style="margin-bottom:14px"><h3>Create a draft quotation</h3><p class="muted">Choose a booking request. The amount must match the booking total before bank transfer instructions can be released. Drafts are not sent automatically.</p>
+<form id="quoteForm"><div class="formgrid"><div class="span2"><label>Booking request</label><select id="quoteBooking" required></select></div><div><label>Quote number</label><input id="quoteNumber" placeholder="e.g. DTT-Q-2026-001"></div><div><label>Amount</label><input id="quoteAmount" type="number" min="0.01" step="0.01" required></div><div><label>Currency</label><select id="quoteCurrency"><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option></select></div><div><label>Valid until</label><input id="quoteValid" type="date" required></div><div class="span2"><label>Quotation details / terms</label><textarea id="quoteDetails" placeholder="Inclusions, exclusions, payment schedule and customer terms"></textarea></div></div>
+<div id="quoteLines"><div class="line"><input placeholder="Cost item description" class="lineDesc"><input type="number" min="0.01" step="0.01" value="1" placeholder="Qty" class="lineQty"><input type="number" min="0" step="0.01" placeholder="Unit amount" class="lineAmount"></div></div><div class="actions"><button type="button" id="addLine" class="soft">Add cost item</button><button id="saveQuote" class="gold">Save draft quotation</button></div></form></div><div id="quoteList" class="grid"></div></section>
+<section id="payments" class="panel hidden"><h2>Payment records</h2><p class="muted">This is a review list. A customer-submitted transfer reference is not proof of funds. Payment verification must occur against the bank account and through the approved payment-verification process.</p><div id="paymentList" class="grid"></div></section>
+<section id="jobs" class="panel hidden"><h2>Staff job cards</h2><div id="jobList" class="grid"></div></section>
+</section>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+const sb=createClient("https://bdmxiwoinducjhoeqcfw.supabase.co","sb_publishable_eyYqwm7oocPQaFVHEgB-og_Mq930rMo");
+const $=id=>document.getElementById(id);let session=null,rows={enquiries:[],bookings:[],quotes:[],payments:[],jobs:[]};
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const note=(msg,type="")=>{$("appMsg").textContent=msg;$("appMsg").className="notice "+type;};
+function owner(u){return u?.app_metadata?.role==="owner";}
+function authView(ok){$("login").classList.toggle("hidden",ok);$("app").classList.toggle("hidden",!ok);}
+function showTab(tab){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["enquiries","bookings","quotes","payments","jobs"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));}
+async function load(){
+ note("Loading owner records…");
+ const specs=[
+ ["enquiries",sb.from("enquiries").select("id,created_at,name,email,phone,service,destination,travel_start,travel_end,travellers,budget,message,status,internal_notes").order("created_at",{ascending:false}).limit(150)],
+ ["bookings",sb.from("booking_requests").select("id,booking_reference,package_title,destination,total_amount,currency,traveller_count,travel_start,travel_end,customer_name,customer_email,customer_phone,booking_status,payment_status,special_requests,created_at").order("created_at",{ascending:false}).limit(150)],
+ ["quotes",sb.from("quotations").select("id,quote_number,booking_request_id,customer_name,customer_phone,amount,currency,status,valid_until,approved_at,sent_at,created_at,details").order("created_at",{ascending:false}).limit(150)],
+ ["payments",sb.from("payment_transactions").select("id,booking_id,provider,provider_reference,amount,currency,payer_phone,status,created_at").order("created_at",{ascending:false}).limit(150)],
+ ["jobs",sb.from("staff_job_cards").select("id,job_card_number,booking_reference,job_title,assigned_staff,department,due_at,job_status,completion_notes,created_at").order("created_at",{ascending:false}).limit(150)]
+ ];
+ const results=await Promise.all(specs.map(x=>x[1]));
+ let failed=false;results.forEach((r,i)=>{if(r.error){failed=true;rows[specs[i][0]]=[];}else rows[specs[i][0]]=r.data||[];});
+ $("nEnquiries").textContent=rows.enquiries.length;$("nBookings").textContent=rows.bookings.length;$("nQuotes").textContent=rows.quotes.length;$("nPending").textContent=rows.payments.filter(x=>x.status==="pending").length;
+ render();note(failed?"Some sections could not load. Check the owner role and database policies; no records were changed.":"Owner records loaded. No customer records have been modified.","good");
+}
+function card(title,meta,body,extra=""){return '<article class="item"><span class="pill">'+esc(meta)+'</span><h3>'+esc(title)+'</h3><div class="meta">'+body+'</div>'+extra+'</article>';}
+function render(){
+ $("enquiryList").innerHTML=rows.enquiries.map(e=>card(e.name,e.status||"new",[
+ "Phone: "+esc(e.phone),"Email: "+esc(e.email),"Service: "+esc(e.service),"Destination: "+esc(e.destination),"Dates: "+esc(e.travel_start)+" – "+esc(e.travel_end),"Travellers: "+esc(e.travellers),"Message: "+esc(e.message)
+ ].join("<br>"),'<label>Update enquiry status</label><select class="enqStatus" data-id="'+e.id+'">'+["new","contacted","quoted","converted","closed"].map(s=>'<option '+(s===e.status?"selected":"")+'>'+s+'</option>').join("")+'</select><label>Internal notes</label><textarea class="enqNotes" data-id="'+e.id+'">'+esc(e.internal_notes==="—"?"":e.internal_notes)+'</textarea><div class="actions"><button class="saveEnq" data-id="'+e.id+'">Save enquiry</button></div>')).join("")||'<p class="muted">No enquiries recorded.</p>';
+ $("bookingList").innerHTML=rows.bookings.map(b=>card(b.booking_reference,b.booking_status+" · "+b.payment_status,[
+ esc(b.customer_name)+" · "+esc(b.customer_phone),"Trip: "+esc(b.package_title)+" / "+esc(b.destination),"Dates: "+esc(b.travel_start)+" – "+esc(b.travel_end),"Travellers: "+esc(b.traveller_count),"Total: "+esc(b.currency)+" "+esc(b.total_amount),"Requests: "+esc(b.special_requests)
+ ].join("<br>"))).join("")||'<p class="muted">No booking requests recorded.</p>';
+ $("quoteList").innerHTML=rows.quotes.map(q=>card(q.quote_number||q.id.slice(0,8),q.status,[
+ esc(q.customer_name)+" · "+esc(q.customer_phone),"Amount: "+esc(q.currency)+" "+esc(q.amount),"Valid until: "+esc(q.valid_until),"Booking ID: "+esc(q.booking_request_id),"Owner approval: "+(q.approved_at?"Recorded":"Not recorded"),"Marked sent: "+(q.sent_at?"Yes":"No")
+ ].join("<br>"),'<div class="actions">'+(q.status==="draft"?'<button class="approveQuote" data-id="'+q.id+'">Record owner approval</button>':"")+(q.approved_at&&q.status==="draft"?'<button class="markSent gold" data-id="'+q.id+'">Mark sent after customer delivery</button>':"")+'</div>')).join("")||'<p class="muted">No quotations recorded.</p>';
+ $("paymentList").innerHTML=rows.payments.map(p=>card(p.provider+" · "+p.status,p.status,[
+ "Booking ID: "+esc(p.booking_id),"Reference: "+esc(p.provider_reference),"Amount: "+esc(p.currency)+" "+esc(p.amount),"Payer: "+esc(p.payer_phone),"Recorded: "+esc(new Date(p.created_at).toLocaleString())
+ ].join("<br>"))).join("")||'<p class="muted">No payment records recorded.</p>';
+ $("jobList").innerHTML=rows.jobs.map(j=>card(j.job_title,j.job_status,[
+ "Job: "+esc(j.job_card_number),"Booking: "+esc(j.booking_reference),"Department: "+esc(j.department),"Assigned: "+esc(j.assigned_staff),"Due: "+esc(j.due_at),"Notes: "+esc(j.completion_notes)
+ ].join("<br>"))).join("")||'<p class="muted">No staff job cards recorded.</p>';
+ const sel=$("quoteBooking");const old=sel.value;sel.innerHTML='<option value="">Select a booking request</option>'+rows.bookings.map(b=>'<option value="'+b.id+'">'+esc(b.booking_reference)+" · "+esc(b.customer_name)+" · "+esc(b.currency)+" "+esc(b.total_amount)+'</option>').join("");if(old)sel.value=old;
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMsg").classList.remove("hidden");$("loginMsg").textContent="Signing in…";try{const {data,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)throw error;if(!owner(data.user)){await sb.auth.signOut();throw new Error("This account does not have the owner role.");}session=data.session;$("who").textContent="Signed in as "+data.user.email+" · owner access";authView(true);await load();}catch(err){$("loginMsg").textContent=err.message||"Sign in failed.";$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}});
+$("logout").addEventListener("click",async()=>{await sb.auth.signOut();session=null;authView(false);});
+$("refresh").addEventListener("click",load);
+$("tabs").addEventListener("click",e=>{const t=e.target.closest("button[data-tab]");if(t)showTab(t.dataset.tab);});
+$("enquiryList").addEventListener("click",async e=>{const btn=e.target.closest(".saveEnq");if(!btn)return;const id=btn.dataset.id,status=document.querySelector('.enqStatus[data-id="'+id+'"]').value,internal_notes=document.querySelector('.enqNotes[data-id="'+id+'"]').value;btn.disabled=true;const {error}=await sb.from("enquiries").update({status,internal_notes}).eq("id",id);btn.disabled=false;if(error){note("Enquiry update failed: "+error.message,"error");return;}note("Enquiry updated.","good");await load();});
+$("addLine").addEventListener("click",()=>{const d=document.createElement("div");d.className="line";d.innerHTML='<input placeholder="Cost item description" class="lineDesc"><input type="number" min="0.01" step="0.01" value="1" placeholder="Qty" class="lineQty"><input type="number" min="0" step="0.01" placeholder="Unit amount" class="lineAmount">';$("quoteLines").appendChild(d);});
+$("quoteForm").addEventListener("submit",async e=>{e.preventDefault();const booking=rows.bookings.find(x=>x.id===$("quoteBooking").value);if(!booking){note("Choose a booking request first.","error");return;}const amount=Number($("quoteAmount").value),currency=$("quoteCurrency").value;if(!Number.isFinite(amount)||amount<=0){note("Enter a positive quotation amount.","error");return;}if(Number(booking.total_amount)!==amount||String(booking.currency).toUpperCase()!==currency){note("Quote total and currency must exactly match the booking total and currency. Resolve the booking amount first; this form will not silently change it.","error");return;}
+ const lines=[...document.querySelectorAll("#quoteLines .line")].map((el,i)=>({description:el.querySelector(".lineDesc").value.trim(),quantity:Number(el.querySelector(".lineQty").value),unit_amount:Number(el.querySelector(".lineAmount").value),sort_order:i})).filter(x=>x.description&&x.quantity>0&&Number.isFinite(x.unit_amount)&&x.unit_amount>=0);
+ if(lines.length&&Math.abs(lines.reduce((s,x)=>s+x.quantity*x.unit_amount,0)-amount)>.01){note("The sum of the itemised costs must equal the quotation amount.","error");return;}
+ $("saveQuote").disabled=true;
+ const quote={booking_request_id:booking.id,quote_number:$("quoteNumber").value.trim()||("DTT-Q-"+Date.now()),amount,currency,details:$("quoteDetails").value.trim()||null,valid_until:$("quoteValid").value,customer_name:booking.customer_name,customer_email:booking.customer_email,customer_phone:booking.customer_phone,status:"draft"};
+ const {data,error}=await sb.from("quotations").insert(quote).select("id").single();
+ if(error){note("Could not save draft: "+error.message,"error");$("saveQuote").disabled=false;return;}
+ if(lines.length){const payload=lines.map(x=>({...x,quotation_id:data.id,line_total:Number((x.quantity*x.unit_amount).toFixed(2))}));const ins=await sb.from("quotation_items").insert(payload);if(ins.error){note("Draft saved, but item lines failed to save. Open the quote and reconcile before sending: "+ins.error.message,"error");$("saveQuote").disabled=false;await load();return;}}
+ note("Draft quotation saved. It has not been approved or sent.","good");$("quoteForm").reset();$("quoteLines").innerHTML='<div class="line"><input placeholder="Cost item description" class="lineDesc"><input type="number" min="0.01" step="0.01" value="1" placeholder="Qty" class="lineQty"><input type="number" min="0" step="0.01" placeholder="Unit amount" class="lineAmount"></div>';$("saveQuote").disabled=false;await load();
+});
+$("quoteList").addEventListener("click",async e=>{const approve=e.target.closest(".approveQuote"),sent=e.target.closest(".markSent");if(!approve&&!sent)return;const id=(approve||sent).dataset.id;(approve||sent).disabled=true;let patch;if(approve)patch={approved_at:new Date().toISOString()};else patch={status:"sent",sent_at:new Date().toISOString()};const {error}=await sb.from("quotations").update(patch).eq("id",id);if(error){note("Quotation update failed: "+error.message,"error");(approve||sent).disabled=false;return;}note(approve?"Owner approval timestamp recorded. Send the quote to the customer separately before marking it sent.":"Quotation marked sent. Confirm that it was actually delivered to the customer.","good");await load();});
+sb.auth.onAuthStateChange((_event,s)=>{if(!s){session=null;authView(false);}});
+(async()=>{const {data}=await sb.auth.getSession();if(data.session&&owner(data.session.user)){session=data.session; $("who").textContent="Signed in as "+data.session.user.email+" · owner access";authView(true);await load();}else authView(false);})();
+</script></body></html>
