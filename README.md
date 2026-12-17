@@ -1,27 +1,40 @@
-# Discover Tours & Travel
+# Discover Tours & Travel — recovered preview source
 
-Source repository for the Discover Tours & Travel website, operated as part of Discover 7 Power.
+This branch preserves a recovered snapshot of the existing customer-facing travel website and the Discover 7 Power portfolio integration.
 
-## Live website
-https://discover-tours-travel.vercel.app/
+## Deployment
+- Hosting: Vercel static deployment
+- Entry point: `index.html`
+- Supabase project ref: `bdmxiwoinducjhoeqcfw`
+- Supabase client: browser-side public/publishable key only
+- Preview branch: `recovery/live-snapshot-2026-12-17`
 
-## Hosting connection
-- Vercel project: `discover-tours-travel-source`
-- GitHub repository: `ninevetemple-web/discover-tours-travel-`
-- Production branch: `main`
-- Automatic deployment: linked; no deployment has been triggered yet.
+## Source-recovery boundary
+This is a recovered static frontend snapshot, not a full reconstruction of every original source file. The existing Supabase project and deployed Edge Functions were inspected separately. This branch does not contain their private source, environment variables, secrets, or the complete original build pipeline.
 
-## Important deployment rule
-The existing live website must remain unchanged during source recovery and integration work. Changes must be reviewed in a preview deployment first. Production deployment is reserved for the owner's explicit live-review approval.
+## Features visible in the recovered frontend
+- Travel destinations and packages
+- Booking request form connected to deployed `create-booking` Edge Function
+- Gallery backed by Supabase Storage bucket `website-gallery` and `website_photos`
+- Approved customer reviews and pending review moderation
+- Owner/admin sign-in and media/review management interface
+- Zeddy browser speech/translation helper
+- Discover 7 Power company portfolio section
 
-## Project integration direction
-Keep the travel website as its own application and source repository. Integrate the Discover 7 Power company profile and portfolio as a section within the travel website without replacing its existing navigation, booking flow, customer-facing pages, or existing live URL.
+## Payments and records
+- Booking submission creates a request; it does not itself prove payment.
+- Bank transfer requires staff verification.
+- M-Pesa STK Push and Flutterwave are currently disabled in deployed functions.
+- Receipts and customer cards are issued only after backend successful-payment and confirmed-booking safeguards.
+- Never expose service-role keys, provider secrets, customer data, or confidential company registration documents in this repository.
 
-## Source recovery status
-The current Vercel deployment snapshot was identified as containing `src/index.html`. This repository is connected to Vercel, but the complete source snapshot and any backend/server configuration still need to be recovered and checked before the app can be safely built from this repository. Do not treat this documentation-only commit as the complete website source.
+## Local preview
+Open `index.html` in a browser or deploy this branch to Vercel. The page loads Supabase JS and TUS from public CDNs and calls the existing Supabase project.
 
-## Security and configuration
-- Never commit Supabase service-role keys, payment secrets, private customer data, or production credentials.
-- Use Vercel environment variables for private configuration.
-- Keep registration documents and confidential business records out of public website assets.
-- Verify booking, payment, receipt, reviews, media upload, and Zeddy assistant flows in preview before any production release.
+## Database migration warning
+The `Discover_Tours_Travel_Supabase_Starter.zip` migration is an early starter schema. It is not automatically applied here and must not be run against the existing database without a reviewed diff and backup.
+
+## Current limitations
+- Supporting original media assets and the complete application source have not yet been recovered.
+- Payment-provider sandbox/live tests, owner account sign-in, gallery write operations and the full booking-to-receipt lifecycle still require controlled end-to-end tests.
+- The browser speech/translation assistant is an early helper, not a fully autonomous AI travel agent.
