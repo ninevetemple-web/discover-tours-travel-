@@ -30,25 +30,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <section id="app" class="hidden">
 <div class="panel"><div class="row"><div><h1>Operations overview</h1><p class="muted" id="who"></p></div><div style="text-align:right"><button id="refresh" class="soft">Refresh data</button> <button id="logout" class="soft">Sign out</button></div></div>
 <div class="stats"><div class="stat"><strong id="nEnquiries">—</strong><span class="muted">Enquiries</span></div><div class="stat"><strong id="nBookings">—</strong><span class="muted">Booking requests</span></div><div class="stat"><strong id="nQuotes">—</strong><span class="muted">Quotations</span></div><div class="stat"><strong id="nPending">—</strong><span class="muted">Pending payments</span></div></div>
-<div class="tabs" id="tabs"><button data-tab="enquiries" class="active">Enquiries</button><button data-tab="bookings">Bookings</button><button data-tab="quotes">Quotations</button><button data-tab="payments">Payments</button><button data-tab="jobs">Staff jobs</button></div><div id="appMsg" class="notice">Loading owner records…</div></div>
+<div class="tabs" id="tabs"><button data-tab="enquiries" class="active">Enquiries</button><button data-tab="bookings">Bookings</button><button data-tab="quotes">Quotations</button><button data-tab="payments">Payments</button><button data-tab="receipts">Receipts</button><button data-tab="cards">Customer cards</button><button data-tab="jobs">Staff jobs</button></div><div id="appMsg" class="notice">Loading owner records…</div></div>
 <section id="enquiries" class="panel"><h2>Customer enquiries</h2><div id="enquiryList" class="grid"></div></section>
 <section id="bookings" class="panel hidden"><h2>Booking requests</h2><div id="bookingList" class="grid"></div></section>
 <section id="quotes" class="panel hidden"><h2>Quotations</h2><div class="item" style="margin-bottom:14px"><h3>Create a draft quotation</h3><p class="muted">Choose a booking request. The amount must match the booking total before bank transfer instructions can be released. Drafts are not sent automatically.</p>
 <form id="quoteForm"><div class="formgrid"><div class="span2"><label>Booking request</label><select id="quoteBooking" required></select></div><div><label>Quote number</label><input id="quoteNumber" placeholder="e.g. DTT-Q-2026-001"></div><div><label>Amount</label><input id="quoteAmount" type="number" min="0.01" step="0.01" required></div><div><label>Currency</label><select id="quoteCurrency"><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option></select></div><div><label>Valid until</label><input id="quoteValid" type="date" required></div><div class="span2"><label>Quotation details / terms</label><textarea id="quoteDetails" placeholder="Inclusions, exclusions, payment schedule and customer terms"></textarea></div></div>
 <div id="quoteLines"><div class="line"><input placeholder="Cost item description" class="lineDesc"><input type="number" min="0.01" step="0.01" value="1" placeholder="Qty" class="lineQty"><input type="number" min="0" step="0.01" placeholder="Unit amount" class="lineAmount"></div></div><div class="actions"><button type="button" id="addLine" class="soft">Add cost item</button><button id="saveQuote" class="gold">Save draft quotation</button></div></form></div><div id="quoteList" class="grid"></div></section>
 <section id="payments" class="panel hidden"><h2>Payment records</h2><p class="muted">This is a review list. A customer-submitted transfer reference is not proof of funds. Payment verification must occur against the bank account and through the approved payment-verification process.</p><div id="paymentList" class="grid"></div></section>
+<section id="receipts" class="panel hidden"><h2>Issued payment receipts</h2><div id="receiptList" class="grid"></div></section>
+<section id="cards" class="panel hidden"><h2>Customer booking cards</h2><div id="cardList" class="grid"></div></section>
 <section id="jobs" class="panel hidden"><h2>Staff job cards</h2><div id="jobList" class="grid"></div></section>
 </section>
 </main>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 const sb=createClient("https://bdmxiwoinducjhoeqcfw.supabase.co","sb_publishable_eyYqwm7oocPQaFVHEgB-og_Mq930rMo");
-const $=id=>document.getElementById(id);let session=null,rows={enquiries:[],bookings:[],quotes:[],payments:[],jobs:[]};
+const $=id=>document.getElementById(id);let session=null,rows={enquiries:[],bookings:[],quotes:[],payments:[],receipts:[],cards:[],jobs:[]};
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const note=(msg,type="")=>{$("appMsg").textContent=msg;$("appMsg").className="notice "+type;};
 function owner(u){return u?.app_metadata?.role==="owner";}
 function authView(ok){$("login").classList.toggle("hidden",ok);$("app").classList.toggle("hidden",!ok);}
-function showTab(tab){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["enquiries","bookings","quotes","payments","jobs"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));}
+function showTab(tab){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["enquiries","bookings","quotes","payments","receipts","cards","jobs"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));}
 async function load(){
  note("Loading owner records…");
  const specs=[
@@ -56,6 +58,8 @@ async function load(){
  ["bookings",sb.from("booking_requests").select("id,booking_reference,package_title,destination,total_amount,currency,traveller_count,travel_start,travel_end,customer_name,customer_email,customer_phone,booking_status,payment_status,special_requests,created_at").order("created_at",{ascending:false}).limit(150)],
  ["quotes",sb.from("quotations").select("id,quote_number,booking_request_id,customer_name,customer_phone,amount,currency,status,valid_until,approved_at,sent_at,created_at,details").order("created_at",{ascending:false}).limit(150)],
  ["payments",sb.from("payment_transactions").select("id,booking_id,provider,provider_reference,amount,currency,payer_phone,status,raw_callback,created_at").order("created_at",{ascending:false}).limit(150)],
+ ["receipts",sb.from("payment_receipts").select("id,receipt_number,booking_reference,customer_name,customer_phone,amount,currency,payment_method,payment_reference,paid_at").order("paid_at",{ascending:false}).limit(150)],
+ ["cards",sb.from("customer_cards").select("id,card_number,booking_reference,customer_name,package_title,destination,travel_start,travel_end,traveller_count,total_amount,currency,booking_status,payment_status,card_status,issued_at").order("issued_at",{ascending:false}).limit(150)],
  ["jobs",sb.from("staff_job_cards").select("id,job_card_number,booking_reference,job_title,assigned_staff,department,due_at,job_status,completion_notes,created_at").order("created_at",{ascending:false}).limit(150)]
  ];
  const results=await Promise.all(specs.map(x=>x[1]));
@@ -77,6 +81,12 @@ function render(){
  $("paymentList").innerHTML=rows.payments.map(p=>card(p.provider+" · "+p.status,p.status,[
  "Booking ID: "+esc(p.booking_id),"Reference: "+esc(p.provider_reference),"Amount: "+esc(p.currency)+" "+esc(p.amount),"Payer: "+esc(p.payer_phone),"Recorded: "+esc(new Date(p.created_at).toLocaleString())
  ].join("<br>"),p.provider==="manual"&&p.status==="pending"?'<form class="verifyPayment" data-id="'+p.id+'"><label>Re-enter the bank reference after checking the bank statement</label><input name="reference" required value="" autocomplete="off"><label><input name="funds" type="checkbox" required style="width:auto"> I have independently confirmed the funds have cleared into the business bank account.</label><div class="actions"><button class="gold">Verify funds and issue receipt</button></div></form>':"")).join("")||'<p class="muted">No payment records recorded.</p>';
+ $("receiptList").innerHTML=rows.receipts.map(r=>card(r.receipt_number,"issued",[
+ "Booking: "+esc(r.booking_reference),"Customer: "+esc(r.customer_name)+" · "+esc(r.customer_phone),"Amount: "+esc(r.currency)+" "+esc(r.amount),"Method: "+esc(r.payment_method),"Reference: "+esc(r.payment_reference),"Paid: "+esc(r.paid_at)
+ ].join("<br>"))).join("")||'<p class="muted">No receipts issued yet.</p>';
+ $("cardList").innerHTML=rows.cards.map(c=>card(c.card_number,c.card_status,[
+ "Booking: "+esc(c.booking_reference),"Customer: "+esc(c.customer_name),"Trip: "+esc(c.package_title)+" · "+esc(c.destination),"Dates: "+esc(c.travel_start)+" – "+esc(c.travel_end),"Travellers: "+esc(c.traveller_count),"Payment: "+esc(c.currency)+" "+esc(c.total_amount)+" · "+esc(c.payment_status),"Issued: "+esc(c.issued_at)
+ ].join("<br>"))).join("")||'<p class="muted">No customer cards issued yet.</p>';
  $("jobList").innerHTML=rows.jobs.map(j=>card(j.job_title,j.job_status,[
  "Job: "+esc(j.job_card_number),"Booking: "+esc(j.booking_reference),"Department: "+esc(j.department),"Assigned: "+esc(j.assigned_staff),"Due: "+esc(j.due_at),"Notes: "+esc(j.completion_notes)
  ].join("<br>"),'<form class="assignJob" data-id="'+j.id+'"><label>Assign staff member</label><input name="staff" value="'+esc(j.assigned_staff||"")+'" placeholder="Staff full name"><label>Department</label><input name="department" value="'+esc(j.department||"Operations")+'"><label>Due date and time</label><input name="due" type="datetime-local" value="'+(j.due_at?new Date(new Date(j.due_at).getTime()-new Date(j.due_at).getTimezoneOffset()*60000).toISOString().slice(0,16):"")+'"><label>Work instructions</label><textarea name="instructions">'+esc(j.work_instructions||"")+'</textarea><div class="actions"><button class="gold">Save assignment</button></div></form>')).join("")||'<p class="muted">No staff job cards recorded.</p>';
