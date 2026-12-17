@@ -2,7 +2,7 @@
 
 Branch: `feature/owner-booking-payment-workflow`
 
-Status: implementation draft; Vercel preview generated successfully. No Supabase functions or production deployment changed.
+Status: preview deployed and static page checks passed. Owner-account, RLS and transaction tests remain outstanding. No Supabase functions or production deployment changed.
 
 Preview: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/\nOwner console: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/owner-portal/
 
