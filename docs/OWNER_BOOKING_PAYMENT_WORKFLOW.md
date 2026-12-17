@@ -4,7 +4,8 @@ Branch: `feature/owner-booking-payment-workflow`
 
 Status: preview deployed and static page checks passed. Owner-account, RLS and transaction tests remain outstanding. No Supabase functions or production deployment changed.
 
-Preview: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/\nOwner console: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/owner-portal/
+Preview: https://discover-tours-travel-source-fay91mqg6-zeddys-projects-fbb9ce16.vercel.app/
+Owner console: https://discover-tours-travel-source-fay91mqg6-zeddys-projects-fbb9ce16.vercel.app/owner-portal/
 
 ## Existing data model confirmed by read-only schema inspection
 - `booking_requests`: customer, travel dates, booking reference, quote amount fields, booking status and payment status.
