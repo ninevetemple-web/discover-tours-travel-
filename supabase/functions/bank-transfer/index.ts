@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
     const { data: quote, error: quoteError } = await db.from("quotations")
       .select("id,amount,currency,status,valid_until,approved_at,booking_request_id,customer_phone")
       .eq("booking_request_id", booking.id)
-      .eq("status", "approved")
+      .in("status", ["sent", "accepted"])
       .not("approved_at", "is", null)
       .order("approved_at", { ascending: false })
       .limit(1)
@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
 
     if (quoteError) return reply({ error: "We could not verify the approved quotation. Please contact the office." }, 500);
     if (!quote || (quote.valid_until && quote.valid_until < new Date().toISOString().slice(0, 10))) {
-      return reply({ error: "No current approved quotation was found. Please wait for the team to approve and send your quotation before paying." }, 409);
+      return reply({ error: "No current owner-approved quotation sent to the customer was found. Please wait for the team to approve and send your quotation before paying." }, 409);
     }
 
     const quoteAmount = Number(quote.amount);
@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
         quoteAmount !== Number(booking.total_amount) ||
         quoteCurrency !== String(booking.currency || "").toUpperCase() ||
         (quote.customer_phone && digits(quote.customer_phone) !== phone)) {
-      return reply({ error: "The approved quotation and booking amount do not match. Payment is paused while the office checks the quotation." }, 409);
+      return reply({ error: "The current quotation and booking amount do not match. Payment is paused while the office checks the quotation." }, 409);
     }
 
     if (action === "instructions") {
@@ -141,7 +141,6 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "We could not record the transfer reference. Please contact the office and quote your booking reference." }, 500);
       }
 
-      await db.from("booking_requests").update({ payment_status: "pending" }).eq("id", booking.id);
       return reply({
         message: "Your transfer reference has been submitted. Payment remains pending until the owner verifies the funds in the bank account.",
         booking_reference: booking.booking_reference,
