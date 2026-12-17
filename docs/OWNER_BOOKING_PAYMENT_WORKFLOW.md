@@ -2,7 +2,7 @@
 
 Branch: `feature/owner-booking-payment-workflow`
 
-Status: implementation draft; not deployed to Supabase or Vercel.
+Status: implementation draft; Vercel preview generated successfully. No Supabase functions or production deployment changed.\n\nPreview: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/\nOwner console: https://discover-tours-travel-source-huu70a4b5-zeddys-projects-fbb9ce16.vercel.app/owner-portal/
 
 ## Existing data model confirmed by read-only schema inspection
 - `booking_requests`: customer, travel dates, booking reference, quote amount fields, booking status and payment status.
@@ -44,10 +44,10 @@ The source intentionally does not expose the account holder name.
 - Review the quotation status vocabulary and owner approval process against the live database constraints. The valid quotation statuses are `draft`, `sent`, `accepted`, `rejected`, `expired`; `approved` is not a valid status. Booking payment statuses are `unpaid`, `initiated`, `paid`, `failed`, `refunded`; `pending` is not valid there.
 - Confirm the business rule for whether the customer pays a deposit or the full amount. Current guard assumes the full approved quote total.
 - Confirm cancellation terms (15%) and the 72-hour confirmation target with the owner and ensure they are reflected in quote/terms documents.
-- `owner-portal/index.html` now provides an owner-role-gated dashboard for enquiries, booking requests, quotations, payment review and staff job cards. It uses the public publishable key only; privileged access remains governed by Supabase app-metadata roles and RLS.
+- `owner-portal/index.html` now provides an owner-role-gated dashboard for enquiries, booking requests, quotations, payment review and staff job cards. It uses the public publishable key only; privileged access remains governed by Supabase app-metadata roles and RLS. The route is not linked from the public travel navigation. The signed-in user must already hold `app_metadata.role = owner`; the existing owner-claim function has a single preconfigured email allowlist that must be checked with the intended owner account.
 - The portal lets the owner set a booking total/per-traveller amount, create a draft quote with optional itemised lines, record an owner approval timestamp, and mark a quote sent only after the customer has actually received it. It does not send email automatically.
 - Payment records and staff job cards are review-only in this first dashboard draft. Payment verification, receipt/card issuance, staff assignment and job-card creation are not exposed as dashboard actions yet.
-- Test mismatched phone, unknown booking reference, no quote, pending/draft quote, expired quote, zero quote, mismatched currency/amount, duplicate transfer reference, rate limit, and valid owner-approved and sent quote.
+- Preview fetch checks: public home page and `/owner-portal/` both returned HTTP 200; static content checks confirmed the company portfolio, booking form and Zeddy helper remain on the home page, and the owner page includes the role gate, enquiries, quotations and payment review. This does not verify browser-side execution, sign-in, RLS data access or mutations.\n- Still test mismatched phone, unknown booking reference, no quote, pending/draft quote, expired quote, zero quote, mismatched currency/amount, duplicate transfer reference, rate limit, and valid owner-approved and sent quote.
 - Test owner verification with a controlled test transaction and confirm receipt/card creation only after verified success.
 - Run Supabase advisors and security review before any deployment.
 
